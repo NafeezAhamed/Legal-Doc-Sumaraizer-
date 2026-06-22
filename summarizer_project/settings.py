@@ -38,7 +38,9 @@ SECRET_KEY = 'django-insecure-yki1&brod9v0$0wabgl3de(pq=)7o@g9_tysm7@_78@bn59q1x
 DEBUG = True
 
 ALLOWED_HOSTS = ['*']
-
+CSRF_TRUSTED_ORIGINS = [
+    'https://legal-doc-sumaraizer-production.up.railway.app',
+]
 
 # Application definition
 
