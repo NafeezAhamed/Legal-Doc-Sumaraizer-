@@ -9,7 +9,7 @@ Users can paste text or upload a (scanned) PDF; the pipeline runs through the
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/Rafiul001/legal-summarizer.git
+git clone https://github.com/NafeezAhamed/Legal-Doc-Sumaraizer-.git
 cd legal-summarizer
 ```
 
