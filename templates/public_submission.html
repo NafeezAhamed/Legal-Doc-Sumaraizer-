@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Public Submission #{{ entry.id }}{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+  <h1 class="text-2xl font-bold text-gray-800 mb-2">Public Submission #{{ entry.id }}</h1>
+  <p class="text-xs text-gray-400 mb-4">{{ entry.created_at|date:"F d, Y · H:i" }}</p>
+
+  <div class="mb-4">
+    <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-widest">Original Text</h2>
+    <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap mt-1 p-3 bg-gray-50 rounded">{{ entry.original_text }}</p>
+  </div>
+
+  {% if result.summary %}
+  <div class="mb-4">
+    <h2 class="text-sm font-semibold text-amber-600 uppercase tracking-widest">English Summary</h2>
+    <p class="text-sm text-gray-700 mt-1 p-3 bg-amber-50 rounded">{{ result.summary }}</p>
+  </div>
+  {% endif %}
+
+  <div class="mb-4">
+    <h2 class="text-sm font-semibold text-emerald-600 uppercase tracking-widest">{{ entry.target_language }} Translation</h2>
+    <p class="text-sm text-gray-700 mt-1 p-3 bg-emerald-50 rounded" dir="auto">{{ result.translation }}</p>
+  </div>
+
+  {% if result.simplified %}
+  <div class="mb-4">
+    <h2 class="text-sm font-semibold text-sky-600 uppercase tracking-widest">Simplified {{ entry.target_language }}</h2>
+    <p class="text-sm text-gray-700 mt-1 p-3 bg-sky-50 rounded" dir="auto">{{ result.simplified }}</p>
+  </div>
+  {% endif %}
+
+  <p class="text-xs text-gray-400 mt-4">Shared publicly by {{ entry.user.username }}</p>
+</div>
+{% endblock %}

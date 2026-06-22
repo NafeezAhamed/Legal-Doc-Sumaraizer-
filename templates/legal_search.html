@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Legal Acts Search{% endblock %}
+
+{% block content %}
+<h1 class="text-2xl font-bold text-gray-800 mb-6">Search Legal Acts</h1>
+<form method="get" action="{% url 'legal_search' %}" class="mb-6">
+  <div class="flex gap-2">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search by act title or section..."
+      class="flex-1 border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-2 rounded-lg transition">Search</button>
+  </div>
+</form>
+
+{% if query %}
+  <p class="text-sm text-gray-500 mb-4">Found {{ results|length }} results for "{{ query }}"</p>
+  {% if results %}
+    <div class="space-y-4">
+      {% for act in results %}
+      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 hover:border-indigo-300 transition">
+        <h3 class="font-semibold text-gray-800">{{ act.act_title }}</h3>
+        <p class="text-sm text-gray-600 mt-1">{{ act.section|truncatechars:200 }}</p>
+        <div class="mt-2 flex items-center gap-4">
+          <a href="/dashboard/?prefill={{ act.section|urlencode }}" class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">Analyze This</a>
+          <a href="https://www.google.com/search?q={{ act.act_title|urlencode }}+site:bdlaws.minlaw.gov.bd"
+             target="_blank" rel="noopener noreferrer"
+             class="text-gray-400 hover:text-indigo-600 text-sm font-medium inline-flex items-center gap-1">
+            Reference
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-gray-400">No matches found.</p>
+  {% endif %}
+{% endif %}
+{% endblock %}

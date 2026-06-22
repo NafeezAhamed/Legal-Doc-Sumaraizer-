@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold text-gray-800">Your Dashboard</h1>
+  <button id="openModalBtn"
+    class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2 rounded-lg transition shadow-sm">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+    </svg>
+    New Analysis
+  </button>
+</div>
+
+<!-- Modal overlay (UPDATED: added language dropdown) -->
+<div id="analysisModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+  <div class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+      <h2 class="text-base font-semibold text-gray-700">Analyze Legal Text</h2>
+      <button id="closeModalBtn" class="text-gray-400 hover:text-gray-600 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="px-6 py-5">
+      <form id="analysisForm" method="post" action="/dashboard/" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <p class="text-red-500 text-xs mb-3">{{ form.non_field_errors.0 }}</p>
+        {% endif %}
+
+        <!-- NEW: Language selector -->
+        <div class="mb-3">
+          <label for="target_language" class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+            Output Language
+          </label>
+          <select name="target_language" id="target_language"
+            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            <option value="Bengali">Bengali</option>
+            <option value="Arabic">Arabic</option>
+            <option value="Urdu">Urdu</option>
+            <option value="Hindi">Hindi</option>
+          </select>
+        </div>
+
+        <textarea name="original_text" rows="8"
+          placeholder="Paste your English legal text here…"
+          class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 resize-none mb-1">{{ form.original_text.value|default:'' }}</textarea>
+        {% if form.original_text.errors %}
+          <p class="text-red-500 text-xs mb-3">{{ form.original_text.errors.0 }}</p>
+        {% endif %}
+
+        <!-- OR divider -->
+        <div class="flex items-center gap-3 my-4">
+          <span class="h-px flex-1 bg-gray-200"></span>
+          <span class="text-xs font-medium uppercase tracking-widest text-gray-400">or</span>
+          <span class="h-px flex-1 bg-gray-200"></span>
+        </div>
+
+        <!-- File upload -->
+        <label for="fileInput" class="flex flex-col items-center justify-center gap-2 w-full cursor-pointer border-2 border-dashed border-gray-300 hover:border-indigo-400 rounded-xl px-4 py-6 text-center transition">
+          <svg class="w-7 h-7 text-gray-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m.75 12l3 3m0 0l3-3m-3 3v-6m-1.5-9H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
+          </svg>
+          <span class="text-sm text-gray-600"><span class="text-indigo-600 font-medium">Upload a PDF or photo</span> to extract &amp; summarize</span>
+          <span id="fileName" class="text-xs text-gray-400">PDF or image · max 15 MB</span>
+          <input id="fileInput" type="file" name="upload_file" accept="application/pdf,.pdf,image/*,.png,.jpg,.jpeg,.webp,.heic,.heif" class="hidden">
+        </label>
+        {% if form.upload_file.errors %}
+          <p class="text-red-500 text-xs mt-2">{{ form.upload_file.errors.0 }}</p>
+        {% endif %}
+
+        <div class="flex items-center justify-end gap-3 mt-4">
+          <button type="button" id="cancelBtn" class="text-sm text-gray-500 hover:text-gray-700 font-medium px-4 py-2 rounded-lg border border-gray-200 hover:border-gray-300 transition">Cancel</button>
+          <button type="submit" id="submitBtn" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2 rounded-lg transition">
+            <svg id="submitIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+            <svg id="spinnerIcon" class="w-4 h-4 hidden animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
+            </svg>
+            <span id="submitLabel">Analyze</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Submissions list -->
+<h2 class="text-sm font-semibold text-gray-500 uppercase tracking-widest mb-4">Previous Submissions</h2>
+
+<!-- NEW: Compare toolbar (visible when two checked) -->
+<div id="compareBar" class="hidden mb-4 p-2 bg-indigo-50 rounded-lg flex items-center justify-between">
+  <span class="text-sm text-indigo-700">2 submissions selected</span>
+  <a id="compareLink" href="#" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-1 rounded transition">
+    Compare Selected
+  </a>
+</div>
+
+{% if structured_entries %}
+  {% for item in structured_entries %}
+  <div class="bg-white shadow-sm rounded-xl mb-4 overflow-hidden border border-gray-100 hover:border-indigo-300 hover:shadow-md transition-all duration-150 group">
+    <!-- Entry header -->
+    <div class="flex items-center justify-between px-4 py-3 bg-gray-50 border-b border-gray-100 group-hover:bg-indigo-50 transition-colors duration-150">
+      <div class="flex items-center gap-3">
+        <!-- NEW: Bookmark star -->
+        <button class="bookmark-btn" data-id="{{ item.entry.id }}" data-bookmarked="{{ item.entry.is_bookmarked|yesno:'true,false' }}">
+          <svg class="w-5 h-5 transition-colors {% if item.entry.is_bookmarked %}text-yellow-500 fill-current{% else %}text-gray-300 hover:text-yellow-400{% endif %}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.783-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+          </svg>
+        </button>
+        <!-- NEW: Checkbox for comparison -->
+        <input type="checkbox" class="compare-checkbox" data-id="{{ item.entry.id }}" class="w-4 h-4 text-indigo-600 rounded border-gray-300">
+        <span class="text-xs font-semibold text-indigo-400">#{{ item.entry.id }}</span>
+        <span class="text-gray-300">·</span>
+        <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span class="text-xs text-gray-400">{{ item.entry.created_at|date:"M d, Y · H:i" }}</span>
+        <!-- NEW: Quality flag badge -->
+        {% if item.entry.quality_flag %}
+        <span class="bg-yellow-100 text-yellow-700 text-xs px-2 py-0.5 rounded-full">
+          ⚠ {{ item.entry.flag_reason }}
+        </span>
+        {% endif %}
+      </div>
+      <a href="/submission/{{ item.entry.id }}/" class="text-xs text-indigo-400 group-hover:text-indigo-600 font-medium flex items-center gap-1 transition-colors">
+        View <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+    <!-- Content -->
+    <div class="px-4 py-3">
+      <p class="text-sm text-gray-600 leading-relaxed line-clamp-2 mb-2">
+        {{ item.entry.original_text|truncatechars:200 }}
+      </p>
+      <div class="flex items-center gap-2 flex-wrap">
+        {% if item.result.summary %}
+        <span class="inline-flex items-center gap-1 text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block"></span> Summary
+        </span>
+        {% endif %}
+        {% if item.result.translation %}
+        <span class="inline-flex items-center gap-1 text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> {{ item.entry.target_language }}
+        </span>
+        {% endif %}
+        {% if item.result.simplified %}
+        <span class="inline-flex items-center gap-1 text-xs bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full">
+          <span class="w-1.5 h-1.5 rounded-full bg-sky-400 inline-block"></span> Simplified
+        </span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="text-center py-16 text-gray-400">
+    <svg class="w-10 h-10 mx-auto mb-3 opacity-40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
+    </svg>
+    <p class="text-sm">No submissions yet. Click <strong>New Analysis</strong> to get started!</p>
+  </div>
+{% endif %}
+
+<script>
+  // Modal logic
+  const modal = document.getElementById('analysisModal');
+  const openModalBtn = document.getElementById('openModalBtn');
+  const closeModalBtn = document.getElementById('closeModalBtn');
+  const cancelBtn = document.getElementById('cancelBtn');
+
+  function openModal() {
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+  function closeModal() {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  if (openModalBtn) openModalBtn.addEventListener('click', openModal);
+  if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
+  if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+
+  // Close when clicking the dark overlay (but not the dialog itself)
+  if (modal) {
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) closeModal();
+    });
+  }
+
+  // Show selected file name
+  const fileInput = document.getElementById('fileInput');
+  const fileName = document.getElementById('fileName');
+  if (fileInput && fileName) {
+    fileInput.addEventListener('change', function() {
+      if (this.files.length) fileName.textContent = this.files[0].name;
+    });
+  }
+
+  // Loading state on the Analyze button while the form submits
+  const analysisForm = document.getElementById('analysisForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const submitIcon = document.getElementById('submitIcon');
+  const spinnerIcon = document.getElementById('spinnerIcon');
+  const submitLabel = document.getElementById('submitLabel');
+  if (analysisForm && submitBtn) {
+    analysisForm.addEventListener('submit', function() {
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
+      if (submitIcon) submitIcon.classList.add('hidden');
+      if (spinnerIcon) spinnerIcon.classList.remove('hidden');
+      if (submitLabel) submitLabel.textContent = 'Analyzing…';
+    });
+  }
+
+  // NEW: Bookmark toggle
+  document.querySelectorAll('.bookmark-btn').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      const id = this.dataset.id;
+      fetch(`/submission/${id}/bookmark/`, { method: 'POST', headers: { 'X-CSRFToken': '{{ csrf_token }}' } })
+        .then(res => res.json())
+        .then(data => {
+          const svg = this.querySelector('svg');
+          if (data.bookmarked) {
+            svg.classList.add('text-yellow-500', 'fill-current');
+            svg.classList.remove('text-gray-300');
+          } else {
+            svg.classList.remove('text-yellow-500', 'fill-current');
+            svg.classList.add('text-gray-300');
+          }
+          location.reload(); // or update order dynamically
+        });
+    });
+  });
+
+  // NEW: Compare checkboxes
+  const checkboxes = document.querySelectorAll('.compare-checkbox');
+  const compareBar = document.getElementById('compareBar');
+  const compareLink = document.getElementById('compareLink');
+  let selected = [];
+
+  checkboxes.forEach(cb => {
+    cb.addEventListener('change', function() {
+      selected = Array.from(checkboxes).filter(c => c.checked).map(c => c.dataset.id);
+      if (selected.length === 2) {
+        compareBar.classList.remove('hidden');
+        compareLink.href = `/compare/?a=${selected[0]}&b=${selected[1]}`;
+      } else {
+        compareBar.classList.add('hidden');
+      }
+    });
+  });
+
+  // Re-open modal if errors
+  {% if form.errors %}openModal();{% endif %}
+</script>
+{% endblock %}

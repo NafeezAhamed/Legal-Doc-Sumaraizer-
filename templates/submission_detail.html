@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% block title %}Submission #{{ entry.id }}{% endblock %}
+
+{% block content %}
+
+<!-- Back button -->
+<div class="mb-6">
+  <a href="{{ back_url }}"
+     class="inline-flex items-center gap-2 text-sm text-indigo-600 hover:text-indigo-800 font-medium transition">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+    </svg>
+    Back
+  </a>
+</div>
+
+<!-- Page header -->
+<div class="flex items-center justify-between mb-6 flex-wrap gap-2">
+  <div>
+    <h1 class="text-2xl font-bold text-gray-800">Submission <span class="text-indigo-500">#{{ entry.id }}</span></h1>
+    <p class="text-xs text-gray-400 mt-1 flex items-center gap-1">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+      {{ entry.created_at|date:"F d, Y · H:i" }}
+    </p>
+
+    <!-- NEW: Trust badge -->
+    <div class="mt-2 flex items-center gap-3 flex-wrap">
+      <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium
+        {% if entry.trust_label == 'High' %}bg-green-100 text-green-700
+        {% elif entry.trust_label == 'Medium' %}bg-yellow-100 text-yellow-700
+        {% else %}bg-red-100 text-red-700{% endif %}">
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+        </svg>
+        Trust: {{ entry.trust_label }} ({{ entry.trust_score }}/5)
+      </span>
+      <!-- Quality flag badge (existing) -->
+      {% if entry.quality_flag %}
+      <span class="bg-yellow-100 text-yellow-700 text-xs px-2 py-0.5 rounded-full">
+        ⚠ {{ entry.flag_reason }}
+      </span>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Action buttons -->
+  <div class="flex items-center gap-2">
+    <!-- Email button: opens the user's default mail client, pre-filled -->
+    <a href="mailto:?subject={{ email_subject|urlencode }}&body={{ email_body|urlencode }}"
+       class="inline-flex items-center gap-1.5 text-sm text-blue-600 hover:text-blue-800 border border-blue-200 hover:border-blue-400 px-3 py-1.5 rounded-lg transition">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+      </svg>
+      Email This
+    </a>
+
+    <!-- Share toggle -->
+    <button id="shareToggle" class="inline-flex items-center gap-1.5 text-sm text-green-600 hover:text-green-800 border border-green-200 hover:border-green-400 px-3 py-1.5 rounded-lg transition" data-id="{{ entry.id }}" data-public="{{ entry.is_public|yesno:'true,false' }}">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+      </svg>
+      <span id="shareLabel">{% if entry.is_public %}Public{% else %}Private{% endif %}</span>
+    </button>
+
+    <!-- Delete button -->
+    <button onclick="document.getElementById('deleteModal').classList.remove('hidden')"
+      class="inline-flex items-center gap-1.5 text-sm text-red-500 hover:text-red-700 border border-red-200 hover:border-red-400 px-3 py-1.5 rounded-lg transition">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+      </svg>
+      Delete
+    </button>
+  </div>
+</div>
+
+<!-- Share link (shown only if public) -->
+<div id="shareLink" class="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg flex items-center justify-between {% if not entry.is_public %}hidden{% endif %}">
+  <span class="text-sm text-green-700">Public link:</span>
+  <input id="shareUrl" type="text" readonly value="{{ request.build_absolute_uri }}/share/{{ entry.share_token }}/"
+    class="flex-1 mx-3 px-2 py-1 text-sm border border-green-300 rounded bg-white">
+  <button onclick="navigator.clipboard.writeText(document.getElementById('shareUrl').value)" class="text-sm text-green-700 hover:text-green-900 font-medium">Copy</button>
+</div>
+
+<!-- Delete confirmation modal -->
+<div id="deleteModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+  <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl overflow-hidden">
+    <div class="px-6 pt-6 pb-2 flex flex-col items-center text-center">
+      <div class="flex items-center justify-center w-12 h-12 rounded-full bg-red-100 mb-4">
+        <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+        </svg>
+      </div>
+      <h3 class="text-base font-semibold text-gray-800 mb-1">Delete Submission #{{ entry.id }}?</h3>
+      <p class="text-sm text-gray-500 mb-6">This action cannot be undone. The original text and all analysis results will be permanently removed.</p>
+    </div>
+    <div class="flex border-t border-gray-100">
+      <button onclick="document.getElementById('deleteModal').classList.add('hidden')"
+        class="flex-1 px-4 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 transition">
+        Cancel
+      </button>
+      <div class="w-px bg-gray-100"></div>
+      {% if user.profile.role == 'admin' %}
+      <form method="post" action="/admin-panel/entry/{{ entry.id }}/delete/" class="flex-1">
+      {% else %}
+      <form method="post" action="/dashboard/delete/{{ entry.id }}/" class="flex-1">
+      {% endif %}
+        {% csrf_token %}
+        <button type="submit"
+          class="w-full px-4 py-3 text-sm font-semibold text-red-600 hover:bg-red-50 transition">
+          Delete
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Close delete modal on Escape or backdrop click
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') document.getElementById('deleteModal').classList.add('hidden');
+  });
+  document.getElementById('deleteModal').addEventListener('click', function (e) {
+    if (e.target === this) this.classList.add('hidden');
+  });
+
+  // Share toggle
+  const shareToggle = document.getElementById('shareToggle');
+  shareToggle.addEventListener('click', function() {
+    const id = this.dataset.id;
+    fetch(`/submission/${id}/share/`, { method: 'POST', headers: { 'X-CSRFToken': '{{ csrf_token }}' } })
+      .then(res => res.json())
+      .then(data => {
+        const label = document.getElementById('shareLabel');
+        const linkDiv = document.getElementById('shareLink');
+        if (data.is_public) {
+          label.textContent = 'Public';
+          this.classList.remove('border-green-200', 'text-green-600');
+          this.classList.add('border-green-600', 'text-green-800');
+          linkDiv.classList.remove('hidden');
+          document.getElementById('shareUrl').value = window.location.origin + '/share/' + data.token + '/';
+        } else {
+          label.textContent = 'Private';
+          this.classList.remove('border-green-600', 'text-green-800');
+          this.classList.add('border-green-200', 'text-green-600');
+          linkDiv.classList.add('hidden');
+        }
+      });
+  });
+</script>
+
+<!-- Original text -->
+<div class="bg-white rounded-2xl shadow-sm border border-gray-100 mb-5 overflow-hidden">
+  <div class="flex items-center gap-2 px-5 py-3 bg-gray-50 border-b border-gray-100">
+    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+    </svg>
+    <span class="text-xs font-semibold text-gray-500 uppercase tracking-widest">Original Text</span>
+    <span class="ml-auto text-xs text-gray-400">{{ entry.original_text|wordcount }} words</span>
+  </div>
+  <p class="px-5 py-4 text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">{{ entry.original_text }}</p>
+</div>
+
+<!-- Pipeline divider -->
+<div class="flex items-center gap-3 mb-5">
+  <div class="h-px flex-1 bg-gradient-to-r from-transparent via-indigo-200 to-transparent"></div>
+  <span class="text-xs font-semibold text-indigo-400 uppercase tracking-widest">Analysis Pipeline</span>
+  <div class="h-px flex-1 bg-gradient-to-r from-transparent via-indigo-200 to-transparent"></div>
+</div>
+
+<!-- Step 1 – English Summary -->
+{% if result.summary %}
+<div class="bg-white rounded-2xl shadow-sm border border-amber-200 mb-4 overflow-hidden">
+  <div class="flex items-center gap-2 px-5 py-3 bg-amber-50 border-b border-amber-200">
+    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-400 text-white text-xs font-bold">1</span>
+    <span class="text-xs font-semibold text-amber-700 uppercase tracking-widest">English Summary</span>
+  </div>
+  <p class="px-5 py-4 text-sm text-gray-800 leading-relaxed">{{ result.summary }}</p>
+</div>
+<div class="flex justify-center mb-4 text-indigo-200">
+  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+  </svg>
+</div>
+{% endif %}
+
+<!-- Step 2 – Translation -->
+{% if result.translation %}
+<div class="bg-white rounded-2xl shadow-sm border border-emerald-200 mb-4 overflow-hidden">
+  <div class="flex items-center gap-2 px-5 py-3 bg-emerald-50 border-b border-emerald-200">
+    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-bold">{% if result.summary %}2{% else %}1{% endif %}</span>
+    <span class="text-xs font-semibold text-emerald-700 uppercase tracking-widest">{{ entry.target_language }} Translation</span>
+  </div>
+  <p class="px-5 py-4 text-sm text-gray-800 leading-relaxed" dir="auto">{{ result.translation }}</p>
+</div>
+{% endif %}
+
+<!-- Step 3 – Simplified -->
+{% if result.simplified %}
+<div class="flex justify-center mb-4 text-indigo-200">
+  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+  </svg>
+</div>
+<div class="bg-white rounded-2xl shadow-sm border border-sky-200 mb-4 overflow-hidden">
+  <div class="flex items-center gap-2 px-5 py-3 bg-sky-50 border-b border-sky-200">
+    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-sky-500 text-white text-xs font-bold">3</span>
+    <span class="text-xs font-semibold text-sky-700 uppercase tracking-widest">Simplified {{ entry.target_language }}</span>
+  </div>
+  <p class="px-5 py-4 text-sm text-gray-800 leading-relaxed" dir="auto">{{ result.simplified }}</p>
+</div>
+{% endif %}
+
+<!-- NEW: Related Laws Panel -->
+{% if related_laws %}
+<div class="bg-white rounded-2xl border border-indigo-200 p-5 mt-6 shadow-sm">
+  <h3 class="text-sm font-semibold text-indigo-700 mb-3 flex items-center gap-2">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+    </svg>
+    Related Laws Found
+  </h3>
+  {% for law in related_laws %}
+  <div class="border-b border-gray-100 py-2 last:border-0">
+    <p class="text-xs font-bold text-gray-700">{{ law.act_title }} {% if law.year %}— {{ law.year }}{% endif %}</p>
+    <p class="text-xs text-gray-500">{{ law.section }}</p>
+    <div class="flex items-center gap-3 mt-1">
+      <a href="/dashboard/?prefill={{ law.section|urlencode }}"
+         class="text-xs text-indigo-500 hover:underline inline-flex items-center gap-1">
+        Analyze This →
+      </a>
+      <a href="https://www.google.com/search?q={{ law.act_title|urlencode }}+site:bdlaws.minlaw.gov.bd"
+         target="_blank" rel="noopener noreferrer"
+         class="text-xs text-gray-400 hover:text-indigo-500 hover:underline inline-flex items-center gap-1">
+        Reference
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% endblock %}
