@@ -3,6 +3,19 @@
 
 {% block content %}
 
+<div class="flex items-start gap-3 mb-6 p-4 rounded-lg border border-amber-200 bg-amber-50 text-amber-800">
+  <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
+  </svg>
+  <p class="text-sm leading-relaxed">
+    These results are AI-generated and may not be 100% accurate. Please consult a qualified legal advisor before relying on any summary.
+  </p>
+</div>
+
+<div class="lg:flex lg:gap-6 lg:items-start">
+<!-- Main column -->
+<div class="lg:flex-1 min-w-0">
+
 <div class="flex items-center justify-between mb-6">
   <h1 class="text-2xl font-bold text-gray-800">Your Dashboard</h1>
   <button id="openModalBtn"
@@ -166,6 +179,70 @@
     <p class="text-sm">No submissions yet. Click <strong>New Analysis</strong> to get started!</p>
   </div>
 {% endif %}
+
+</div><!-- /Main column -->
+
+<!-- Right sidebar: useful official links of Bangladesh -->
+<aside class="lg:w-72 lg:flex-shrink-0 mt-8 lg:mt-0 space-y-4">
+  <div class="bg-white shadow-sm rounded-xl border border-gray-100 overflow-hidden">
+    <div class="px-4 py-3 bg-gray-50 border-b border-gray-100">
+      <h3 class="text-sm font-semibold text-gray-700 flex items-center gap-2">
+        <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 010 5.656l-3 3a4 4 0 01-5.656-5.656l1.5-1.5m6.328-1.828a4 4 0 010-5.656l3-3a4 4 0 015.656 5.656l-1.5 1.5"/>
+        </svg>
+        Useful Official Links
+      </h3>
+    </div>
+    <ul class="divide-y divide-gray-100">
+      <li>
+        <a href="https://land.gov.bd/" target="_blank" rel="noopener noreferrer"
+          class="flex items-start gap-2 px-4 py-3 hover:bg-indigo-50 transition-colors group">
+          <span class="text-base">🏛️</span>
+          <span class="min-w-0">
+            <span class="block text-sm font-medium text-gray-700 group-hover:text-indigo-700">Ministry of Land (Bhumi)</span>
+            <span class="block text-xs text-gray-400">land.gov.bd — e-Porcha, mutation, land records</span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a href="https://www.supremecourt.gov.bd/" target="_blank" rel="noopener noreferrer"
+          class="flex items-start gap-2 px-4 py-3 hover:bg-indigo-50 transition-colors group">
+          <span class="text-base">🏛️</span>
+          <span class="min-w-0">
+            <span class="block text-sm font-medium text-gray-700 group-hover:text-indigo-700">Supreme Court of Bangladesh</span>
+            <span class="block text-xs text-gray-400">supremecourt.gov.bd — judgments & cause lists</span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a href="http://bdlaws.minlaw.gov.bd/" target="_blank" rel="noopener noreferrer"
+          class="flex items-start gap-2 px-4 py-3 hover:bg-indigo-50 transition-colors group">
+          <span class="text-base">📚</span>
+          <span class="min-w-0">
+            <span class="block text-sm font-medium text-gray-700 group-hover:text-indigo-700">Laws of Bangladesh</span>
+            <span class="block text-xs text-gray-400">bdlaws.minlaw.gov.bd — full statutory database</span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a href="https://nidw.gov.bd/" target="_blank" rel="noopener noreferrer"
+          class="flex items-start gap-2 px-4 py-3 hover:bg-indigo-50 transition-colors group">
+          <span class="text-base">🪪</span>
+          <span class="min-w-0">
+            <span class="block text-sm font-medium text-gray-700 group-hover:text-indigo-700">National ID (NID) Services</span>
+            <span class="block text-xs text-gray-400">nidw.gov.bd — NID verification & correction</span>
+          </span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <p class="text-xs text-gray-400 px-1 leading-relaxed">
+    Links open official Government of Bangladesh portals. For legal advice, always consult a licensed advocate.
+  </p>
+</aside>
+
+</div><!-- /two-column layout -->
 
 <script>
   // Modal logic
